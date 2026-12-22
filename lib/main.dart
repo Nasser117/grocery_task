@@ -17,23 +17,26 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dio = Dio();
+    final dio = Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 15),
+      ),
+    );
     final remoteDataSource = ShopRemoteDataSourceImpl(dio: dio);
     final repository = ShopRepositoryImpl(remoteDataSource: remoteDataSource);
 
     return RepositoryProvider<ShopRepository>(
       create: (_) => repository,
       child: BlocProvider(
-        create: (context) => ShopBloc(
-          repository: context.read<ShopRepository>(),
-        )..add(const LoadShops()),
+        create:
+            (context) =>
+                ShopBloc(repository: context.read<ShopRepository>())
+                  ..add(const LoadShops()),
         child: MaterialApp(
           title: 'Rightware Grocery',
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            colorSchemeSeed: Colors.green,
-            useMaterial3: true,
-          ),
+          theme: ThemeData(colorSchemeSeed: Colors.green, useMaterial3: true),
           home: const ShopListScreen(),
         ),
       ),
